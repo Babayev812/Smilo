@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Memory Kart Oyunu</title>
+  <style>
+    body { display:flex; flex-direction:column; justify-content:center; align-items:center; height:100vh; background:#222; font-family:sans-serif; }
+    h1 { color:#fff; margin-bottom:20px; font-size:32px; }
+    #game { display:grid; grid-template-columns: repeat(4, 80px); grid-gap:10px; }
+    .card { width:80px; height:80px; display:flex; justify-content:center; align-items:center; font-size:40px; cursor:pointer; border-radius:10px; user-select:none; color:#555; transition:0.3s; }
+    .card.hidden { background:#555; }
+    .card.matched { opacity:0.8; cursor:default; }
+  </style>
+</head>
+<body>
+<h1>Memory Test</h1>
+<div id="game"></div>
+
+<script>
+const emojis = ['😀','😎','😍','🤩','🥳','🤖','👻','🦄'];
+let baseColors = ['#e74c3c','#2ecc71','#3498db','#f1c40f','#9b59b6','#e67e22','#1abc9c','#ff69b4'];
+let cards = [];
+let game = document.getElementById('game');
+let firstCard = null, secondCard = null;
+
+// Hər cüt üçün eyni emoji və rəng
+emojis.forEach((emoji, i) => {
+  cards.push({emoji: emoji, color: baseColors[i]});
+  cards.push({emoji: emoji, color: baseColors[i]});
+});
+
+// Kartları qarışdır
+cards.sort(() => Math.random() - 0.5);
+
+// Kartları yarat
+cards.forEach((c, i)=>{
+  let card = document.createElement('div');
+  card.classList.add('card', 'hidden');
+  card.dataset.emoji = c.emoji;
+  card.dataset.color = c.color;
+  card.style.background = baseColors[Math.floor(Math.random()*baseColors.length)];
+  card.textContent = c.emoji; // Başlanğıcda emoji görünəcək
+  game.appendChild(card);
+
+  // Klik hadisəsi
+  card.addEventListener('click', ()=>{
+    if(card === firstCard || card.classList.contains('matched') || card.classList.contains('shown')) return;
+
+    card.classList.add('shown');
+    card.style.background = card.dataset.color;
+    card.textContent = card.dataset.emoji;
+
+    if(!firstCard){
+      firstCard = card;
+    } else if(!secondCard){
+      secondCard = card;
+      if(firstCard.dataset.emoji === secondCard.dataset.emoji){
+        firstCard.classList.add('matched');
+        secondCard.classList.add('matched');
+        firstCard = null;
+        secondCard = null;
+      } else {
+        setTimeout(()=>{
+          firstCard.classList.remove('shown');
+          firstCard.classList.add('hidden');
+          firstCard.textContent = '';
+          firstCard.style.background = baseColors[Math.floor(Math.random()*baseColors.length)];
+
+          secondCard.classList.remove('shown');
+          secondCard.classList.add('hidden');
+          secondCard.textContent = '';
+          secondCard.style.background = baseColors[Math.floor(Math.random()*baseColors.length)];
+
+          firstCard = null;
+          secondCard = null;
+        },1000);
+      }
+    }
+  });
+});
+
+// Başlanğıcda 2 saniyə bütün kartları göstər
+let initialShow = document.querySelectorAll('.card');
+initialShow.forEach(c=>{
+  c.classList.remove('hidden'); // emoji görünür
+});
+setTimeout(()=>{
+  initialShow.forEach(c=>{
+    c.classList.add('hidden'); // gizlə
+    c.forEach?.(el => el.textContent = ''); // emoji gizlə
+    c.textContent = '';
+  });
+},2000);
+
+</script>
+</body>
+</html>
